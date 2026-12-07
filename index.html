@@ -30,24 +30,24 @@
 <dialog id="viewer"><img alt=""></dialog>
 
 <script>
-// ▼ 연도별 사진 목록. cover는 대표사진입니다.
-const albums = {
-  "2026": {
-    cover: "photos/2026/1.jpg",
-    photos: [
-      { file: "", caption: "첫 번째 사진" },
-      { file: "photos/2026/2.jpg", caption: "두 번째 사진" },
-    ],
-  },
-  "2025": {
-    cover: "photos/2025/1.jpg",
-    photos: [
-      { file: "photos/2025/1.jpg", caption: "첫 번째 사진" },
-      { file: "photos/2025/2.jpg", caption: "두 번째 사진" },
-    ],
-  },
-};
-// ▲ 여기까지
+// 저장소의 photos/연도/ 폴더에 있는 사진을 자동으로 불러옵니다.
+const REPO = "youshinchae/youshinchae.github.io";
+const albums = {};
+
+async function load() {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/HEAD?recursive=1`);
+  if (!res.ok) throw new Error(res.status);
+  const { tree } = await res.json();
+  const files = tree.map(f => f.path)
+    .filter(p => /^photos\/[0-9]{4}\/[^\/]+\.(jpe?g|png|webp|gif)$/i.test(p))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  for (const path of files) {
+    const year = path.split("/")[1];
+    const file = path.split("/").map(encodeURIComponent).join("/");
+    albums[year] ??= { cover: file, photos: [] };  // 이름순 첫 사진이 대표사진
+    albums[year].photos.push({ file, caption: "" });
+  }
+}
 
 const gallery = document.getElementById("gallery");
 const viewer = document.getElementById("viewer");
@@ -91,8 +91,13 @@ function render() {
   }
 }
 viewer.onclick = () => viewer.close();
-window.onhashchange = render;
-render();
+load()
+  .then(() => {
+    window.onhashchange = render;
+    render();
+    if (!Object.keys(albums).length) gallery.textContent = "photos/연도 폴더에 사진을 올려주세요.";
+  })
+  .catch(() => { gallery.textContent = "사진 목록을 불러오지 못했습니다. 잠시 후 새로고침하세요."; });
 </script>
 </body>
 </html>
