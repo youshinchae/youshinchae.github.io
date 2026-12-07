@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 사진 갤러리</title>
+<style>
+  body { margin:0; background:#fafafa; color:#222; font-family:system-ui,sans-serif; }
+  header { text-align:center; padding:56px 16px 32px; }
+  h1 { font-weight:300; letter-spacing:.1em; margin:0; }
+  #gallery { columns:3 260px; column-gap:12px; max-width:1100px; margin:0 auto; padding:0 12px 48px; }
+  figure { margin:0 0 12px; break-inside:avoid; cursor:pointer; }
+  figure img { width:100%; display:block; }
+  figcaption { font-size:13px; color:#777; padding:6px 0; }
+  a { color:#777; text-decoration:none; }
+  dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:95vh; }
+  dialog::backdrop { background:rgba(0,0,0,.9); }
+  dialog img { display:block; max-width:95vw; max-height:92vh; }
+  /* 첫 화면: 연도별 대표사진이 화면에 꽉 차게 */
+  #gallery.home { columns:auto; max-width:none; padding:0; }
+  .home figure { position:relative; margin:0; height:100vh; height:100svh; }
+  .home figure img { height:100%; object-fit:cover; }
+  .home figcaption { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:0; color:#fff; font-size:64px; font-weight:300; letter-spacing:.1em; text-shadow:0 2px 16px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header><h1>나의 사진 갤러리</h1><p><a id="back" href="#" hidden>← 전체 연도</a></p></header>
+<main id="gallery"></main>
+<dialog id="viewer"><img alt=""></dialog>
+
+<script>
+// ▼ 연도별 사진 목록. cover는 대표사진입니다.
+const albums = {
+  "2026": {
+    cover: "photos/2026/1.jpg",
+    photos: [
+      { file: "photos/2026/1.jpg", caption: "첫 번째 사진" },
+      { file: "photos/2026/2.jpg", caption: "두 번째 사진" },
+    ],
+  },
+  "2025": {
+    cover: "photos/2025/1.jpg",
+    photos: [
+      { file: "photos/2025/1.jpg", caption: "첫 번째 사진" },
+      { file: "photos/2025/2.jpg", caption: "두 번째 사진" },
+    ],
+  },
+};
+// ▲ 여기까지
+
+const gallery = document.getElementById("gallery");
+const viewer = document.getElementById("viewer");
+const back = document.getElementById("back");
+const title = document.querySelector("h1");
+
+function card(src, label, onClick) {
+  const figure = document.createElement("figure");
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = label;
+  img.loading = "lazy";
+  const text = document.createElement("figcaption");
+  text.textContent = label;
+  figure.append(img, text);
+  figure.onclick = onClick;
+  gallery.append(figure);
+}
+
+// 주소 끝의 #연도 에 따라 화면을 바꿉니다 (브라우저 뒤로가기 가능)
+function render() {
+  const year = location.hash.slice(1);
+  const album = albums[year];
+  gallery.replaceChildren();
+  back.hidden = !album;
+  gallery.className = album ? "" : "home";
+  window.scrollTo(0, 0);
+  title.textContent = album ? year : "나의 사진 갤러리";
+  if (album) {
+    for (const p of album.photos) {
+      card(p.file, p.caption, () => {
+        viewer.firstElementChild.src = p.file;
+        viewer.showModal();
+      });
+    }
+  } else {
+    // 최신 연도부터 표시
+    for (const y of Object.keys(albums).sort().reverse()) {
+      card(albums[y].cover, y, () => { location.hash = y; });
+    }
+  }
+}
+viewer.onclick = () => viewer.close();
+window.onhashchange = render;
+render();
+</script>
+</body>
+</html>
