@@ -34,6 +34,13 @@
 <dialog id="viewer"><img alt=""></dialog>
 
 <script>
+// ▼ 카테고리 글은 여기에 쓰세요 (비워두면 안 보임)
+const NOTES = {
+  "2026": "어디에도 속하지 못하는 것 같은 마음이 들어 필름을 들고 밖으로 나갔습니다. 나와 먼 것만 같은 대상을 관찰하다 보면 새로운 영감이 떠오릅니다. 그렇게 길거리를 거닐다 알게 된 것은 회색지대에서는 꽤 많은 것들을 관찰할 수 있다는 것입니다. 나는 이제 회색지대를 좋아합니다. 그곳에서 더 많은 것을 볼 수 있습니다. 하지만 다음에는 더 가까이 다가가 셔터를 누르고 싶네요.",
+  "2023": "",
+  "2023/여행": "",
+};
+
 // ▼ 사이트 제목(인사말)
 const TITLE = "안녕 Hello Привет こんにちは 你好 哈囉 Сайн байна уу བཀྲ་ཤིས་བདེ་ལེགས Xin chào สวัสดี ສະບາຍດີ សួស្តី မင်္ဂလာပါ Halo Helo Kumusta Sampurasun Olá नमस्ते নমস্কার السلام علیکم ਸਤ ਸ੍ਰੀ ਅਕਾਲ வணக்கம் నమస్కారం नमस्कार નમસ્તે ನಮಸ್ಕಾರ നമസ്കാരം ନମସ୍କାର নমস্কাৰ ආයුබෝවන් އައްސަލާމު ޢަލައިކުމް Сәлем Salom Салам Салом Salam Сәлам Merhaba مرحبا שלום سلام Silav Բարև გამარჯობა Bonjour Hallo Hola Ciao Hej Hei Halló Tere Sveiki Labas Cześć Ahoj Szia Salut Здравей Привіт Прывітанне Здраво Bok Živjo Përshëndetje Γεια σου Bonġu Dia duit Halò Kaixo Ola Moien Jambo ሰላም Sannu Bawo Ndewo Sawubona Molo Salaan Muraho Aloha Kia ora Talofa Saluton";
 
@@ -118,8 +125,16 @@ function zoom(el, from) {
     { duration: 350, easing: "cubic-bezier(.2,.8,.2,1)" }  // 350 = 속도(0.35초)
   );
 }
-  
+
 showAll();
+
+function addNote(key) {
+  if (!NOTES[key]) return;
+  const p = document.createElement("p");
+  p.textContent = NOTES[key];
+  p.style.cssText = "column-span:all; text-align:center; font-size:18px; line-height:1.8; white-space:pre-line; margin:0 auto 40px; max-width:640px";
+  gallery.append(p);
+}
 
 function card(src, label, onClick) {
   const figure = document.createElement("figure");
@@ -145,6 +160,7 @@ function render() {
   if (album) {
     title.style.cssText = "";
     title.textContent = year;
+    addNote(year);
     let current = "";
     const sorted = [...album.photos].sort((a, b) => a.group.localeCompare(b.group));
     for (const p of sorted) {
@@ -154,6 +170,7 @@ function render() {
         h.textContent = current;
         h.style.cssText = "column-span:all; font-size:36px; font-weight:600; margin:32px 0 16px";
         gallery.append(h);
+        addNote(year + "/" + current);
       }
       card(p.file, p.caption, () => {
         viewer.firstElementChild.src = p.file;
@@ -166,8 +183,7 @@ function render() {
     for (const y of Object.keys(albums).sort().reverse()) {
       card(albums[y].cover, y, () => { location.hash = y; });
     }
-
-      }
+  }
 }
 viewer.onclick = () => viewer.close();
 load()
