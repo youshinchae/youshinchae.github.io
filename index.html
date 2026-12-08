@@ -87,14 +87,38 @@ function showAll() {
 }
 
 function showOne(word) {
+  const find = () => [...title.children].find(s => s.textContent === word);
+  const from = find().getBoundingClientRect();  // 누른 글씨의 위치
   title.style.cssText = "font-size:clamp(48px, 12vw, 140px); font-weight:900; line-height:1.4; letter-spacing:0; cursor:pointer";
   title.replaceChildren();
   const span = document.createElement("span");
   span.textContent = word;
-  span.onclick = showAll;  // 다시 누르면 전체 보기
+  span.style.display = "inline-block";
   title.append(span);
+  zoom(span, from);  // 서서히 커지기
+
+  span.onclick = () => {  // 다시 누르면 작아지며 제자리로
+    const big = span.getBoundingClientRect();
+    showAll();
+    const target = find();
+    for (const s of title.children) {
+      if (s !== target) s.animate([{ opacity: 0 }, { opacity: 1 }], 350);
+    }
+    zoom(target, big);
+  };
 }
-// ▲ 여기까지
+
+// from 위치와 크기에서 현재 자리로 움직이는 효과
+function zoom(el, from) {
+  const to = el.getBoundingClientRect();
+  const x = from.x + from.width / 2 - (to.x + to.width / 2);
+  const y = from.y + from.height / 2 - (to.y + to.height / 2);
+  el.animate(
+    [{ transform: `translate(${x}px, ${y}px) scale(${from.height / to.height})` }, { transform: "none" }],
+    { duration: 350, easing: "cubic-bezier(.2,.8,.2,1)" }  // 350 = 속도(0.35초)
+  );
+}
+  
 showAll();
 
 function card(src, label, onClick) {
