@@ -17,13 +17,12 @@
   dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:95vh; }
   dialog::backdrop { background:rgba(0,0,0,.9); }
   dialog img { display:block; max-width:95vw; max-height:92vh; }
-  /* 첫 화면: 연도별 대표사진이 화면에 꽉 차게 */
+  /* 첫 화면: 연도별 대표사진 */
   #gallery.home { columns:auto; max-width:none; padding:0; }
   .home figure { position:relative; margin:0 auto 24px; width:80%; height:60vh; height:60svh; }
   .home figure img { height:100%; object-fit:cover; }
   .home figcaption { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    padding:0; color:#fff; font-size:clamp(96px, 20vw, 260px); font-weight:800; letter-spacing:.02em; text-shadow:0 2px 16px rgba(0,0,0,.6); }
-  
+    padding:0; color:#fafafa; font-size:clamp(100px, 30vw, 480px); font-weight:900; line-height:1; letter-spacing:-.02em; text-shadow:none; }
 </style>
 </head>
 <body>
@@ -32,7 +31,7 @@
 <dialog id="viewer"><img alt=""></dialog>
 
 <script>
-// ▼ 사이트 제목은 여기만 바꾸세요
+// ▼ 사이트 제목(인사말)
 const TITLE = "안녕 Hello Привет こんにちは 你好 哈囉 Сайн байна уу བཀྲ་ཤིས་བདེ་ལེགས Xin chào สวัสดี ສະບາຍດີ សួស្តី မင်္ဂလာပါ Halo Helo Kumusta Sampurasun Olá नमस्ते নমস্কার السلام علیکم ਸਤ ਸ੍ਰੀ ਅਕਾਲ வணக்கம் నమస్కారం नमस्कार નમસ્તે ನಮಸ್ಕಾರ നമസ്കാരം ନମସ୍କାର নমস্কাৰ ආයුබෝවන් އައްސަލާމު ޢަލައިކުމް Сәлем Salom Салам Салом Salam Сәлам Merhaba مرحبا שלום سلام Silav Բարև გამარჯობა Bonjour Hallo Hola Ciao Hej Hei Halló Tere Sveiki Labas Cześć Ahoj Szia Salut Здравей Привіт Прывітанне Здраво Bok Živjo Përshëndetje Γεια σου Bonġu Dia duit Halò Kaixo Ola Moien Jambo ሰላም Sannu Bawo Ndewo Sawubona Molo Salaan Muraho Aloha Kia ora Talofa Saluton";
 
 // 저장소의 photos/연도/ 폴더에 있는 사진을 자동으로 불러옵니다.
@@ -55,68 +54,12 @@ async function load() {
     albums[year].photos.push({ file, caption: "", group });
   }
 }
-  
+
 const gallery = document.getElementById("gallery");
 const viewer = document.getElementById("viewer");
 const back = document.getElementById("back");
 const title = document.querySelector("h1");
 document.title = TITLE;
-title.textContent = TITLE;
 
-function card(src, label, onClick) {
-  const figure = document.createElement("figure");
-  const img = document.createElement("img");
-  img.src = src;
-  img.alt = label;
-  img.loading = "lazy";
-  const text = document.createElement("figcaption");
-  text.textContent = label;
-  figure.append(img, text);
-  figure.onclick = onClick;
-  gallery.append(figure);
-}
-
-// 주소 끝의 #연도 에 따라 화면을 바꿉니다 (브라우저 뒤로가기 가능)
-function render() {
-  const year = location.hash.slice(1);
-  const album = albums[year];
-  gallery.replaceChildren();
-  back.hidden = !album;
-  gallery.className = album ? "" : "home";
-  window.scrollTo(0, 0);
-  title.textContent = album ? year : TITLE;
-  if (album) {
-        let current = "";
-    const sorted = [...album.photos].sort((a, b) => a.group.localeCompare(b.group));
-    for (const p of sorted) {
-      if (p.group !== current) {
-        current = p.group;
-        const h = document.createElement("h2");
-        h.textContent = current;
-        h.style.cssText = "column-span:all; font-weight:600; margin:32px 0 16px";
-        gallery.append(h);
-      }
-      card(p.file, p.caption, () => {
-        viewer.firstElementChild.src = p.file;
-        viewer.showModal();
-      });
-    }
-    
-  } else {
-    // 최신 연도부터 표시
-    for (const y of Object.keys(albums).sort().reverse()) {
-      card(albums[y].cover, y, () => { location.hash = y; });
-    }
-  }
-}
-viewer.onclick = () => viewer.close();
-load()
-  .then(() => {
-    window.onhashchange = render;
-    render();
-    if (!Object.keys(albums).length) gallery.textContent = "photos/연도 폴더에 사진을 올려주세요.";
-  })
-  .catch(() => { gallery.textContent = "사진 목록을 불러오지 못했습니다. 잠시 후 새로고침하세요."; });
-</script>
-</body>
-</html>
+// ▼ 인사말을 누르면 그 인사말만 크게 보이기
+const PHRASES = ["Сайн байна уу","Xin chào","السلام علیکم","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","އައްސަލާމު ޢަލައިކުމް","Γεια σου","Dia
