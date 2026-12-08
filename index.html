@@ -62,4 +62,87 @@ const title = document.querySelector("h1");
 document.title = TITLE;
 
 // ▼ 인사말을 누르면 그 인사말만 크게 보이기
-const PHRASES = ["Сайн байна уу","Xin chào","السلام علیکم","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","އައްސަލާމު ޢަލައިކުމް","Γεια σου","Dia
+const PHRASES = ["Сайн байна уу","Xin chào","السلام علیکم","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","އައްސަލާމު ޢަލައިކުމް","Γεια σου","Dia duit","Kia ora"];
+const WORDS = TITLE.match(new RegExp(PHRASES.join("|") + "|\\S+", "g"));
+
+function showAll() {
+  title.style.cssText = "font-size:18px; line-height:2; max-width:900px; margin:0 auto; letter-spacing:0";
+  title.replaceChildren();
+  for (const word of WORDS) {
+    const span = document.createElement("span");
+    span.textContent = word;
+    span.style.cssText = "cursor:pointer; display:inline-block; margin:0 6px";
+    span.onclick = () => showOne(word);
+    title.append(span);
+  }
+}
+
+function showOne(word) {
+  title.style.cssText = "font-size:clamp(48px, 12vw, 140px); font-weight:900; line-height:1.4; letter-spacing:0; cursor:pointer";
+  title.replaceChildren();
+  const span = document.createElement("span");
+  span.textContent = word;
+  span.onclick = showAll;  // 다시 누르면 전체 보기
+  title.append(span);
+}
+// ▲ 여기까지
+showAll();
+
+function card(src, label, onClick) {
+  const figure = document.createElement("figure");
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = label;
+  img.loading = "lazy";
+  const text = document.createElement("figcaption");
+  text.textContent = label;
+  figure.append(img, text);
+  figure.onclick = onClick;
+  gallery.append(figure);
+}
+
+// 주소 끝의 #연도 에 따라 화면을 바꿉니다 (브라우저 뒤로가기 가능)
+function render() {
+  const year = location.hash.slice(1);
+  const album = albums[year];
+  gallery.replaceChildren();
+  back.hidden = !album;
+  gallery.className = album ? "" : "home";
+  window.scrollTo(0, 0);
+  if (album) {
+    title.style.cssText = "";
+    title.textContent = year;
+    let current = "";
+    const sorted = [...album.photos].sort((a, b) => a.group.localeCompare(b.group));
+    for (const p of sorted) {
+      if (p.group !== current) {
+        current = p.group;
+        const h = document.createElement("h2");
+        h.textContent = current;
+        h.style.cssText = "column-span:all; font-size:36px; font-weight:600; margin:32px 0 16px";
+        gallery.append(h);
+      }
+      card(p.file, p.caption, () => {
+        viewer.firstElementChild.src = p.file;
+        viewer.showModal();
+      });
+    }
+  } else {
+    showAll();
+    // 최신 연도부터 표시
+    for (const y of Object.keys(albums).sort().reverse()) {
+      card(albums[y].cover, y, () => { location.hash = y; });
+    }
+  }
+}
+viewer.onclick = () => viewer.close();
+load()
+  .then(() => {
+    window.onhashchange = render;
+    render();
+    if (!Object.keys(albums).length) gallery.textContent = "photos/연도 폴더에 사진을 올려주세요.";
+  })
+  .catch(() => { gallery.textContent = "사진 목록을 불러오지 못했습니다. 잠시 후 새로고침하세요."; });
+</script>
+</body>
+</html>
