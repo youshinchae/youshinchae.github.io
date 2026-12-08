@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>나의 사진 갤러리</title>
+<title>Gallery</title>
 <style>
-  body { margin:0; background:#fafafa; color:#222; font-family:system-ui,sans-serif; }
+  body { margin:0; background:#fafafa; color:#222;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif; }
   header { text-align:center; padding:56px 16px 32px; }
   h1 { font-weight:300; letter-spacing:.1em; margin:0; }
   #gallery { columns:3 260px; column-gap:12px; max-width:1100px; margin:0 auto; padding:0 12px 48px; }
@@ -25,11 +26,14 @@
 </style>
 </head>
 <body>
-<header><h1>나의 사진 갤러리</h1><p><a id="back" href="#" hidden>← 전체 연도</a></p></header>
+<header><h1></h1><p><a id="back" href="#" hidden>← 전체 연도</a></p></header>
 <main id="gallery"></main>
 <dialog id="viewer"><img alt=""></dialog>
 
 <script>
+// ▼ 사이트 제목은 여기만 바꾸세요
+const TITLE = "안녕 Hello Привет こんにちは 你好 哈囉 Сайн байна уу བཀྲ་ཤིས་བདེ་ལེགས Xin chào สวัสดี ສະບາຍດີ សួស្តី မင်္ဂလာပါ Halo Helo Kumusta Sampurasun Olá नमस्ते নমস্কার السلام علیکم ਸਤ ਸ੍ਰੀ ਅਕਾਲ வணக்கம் నమస్కారం नमस्कार નમસ્તે ನಮಸ್ಕಾರ നമസ്കാരം ନମସ୍କାର নমস্কাৰ ආයුබෝවන් އައްސަލާމު ޢަލައިކުމް Сәлем Salom Салам Салом Salam Сәлам Merhaba مرحبا שלום سلام Silav Բարև გამარჯობა Bonjour Hallo Hola Ciao Hej Hei Halló Tere Sveiki Labas Cześć Ahoj Szia Salut Здравей Привіт Прывітанне Здраво Bok Živjo Përshëndetje Γεια σου Bonġu Dia duit Halò Kaixo Ola Moien Jambo ሰላም Sannu Bawo Ndewo Sawubona Molo Salaan Muraho Aloha Kia ora Talofa Saluton";
+
 // 저장소의 photos/연도/ 폴더에 있는 사진을 자동으로 불러옵니다.
 const REPO = "youshinchae/youshinchae.github.io";
 const albums = {};
@@ -53,6 +57,8 @@ const gallery = document.getElementById("gallery");
 const viewer = document.getElementById("viewer");
 const back = document.getElementById("back");
 const title = document.querySelector("h1");
+document.title = TITLE;
+title.textContent = TITLE;
 
 function card(src, label, onClick) {
   const figure = document.createElement("figure");
@@ -75,7 +81,7 @@ function render() {
   back.hidden = !album;
   gallery.className = album ? "" : "home";
   window.scrollTo(0, 0);
-  title.textContent = album ? year : "나의 사진 갤러리";
+  title.textContent = album ? year : TITLE;
   if (album) {
     for (const p of album.photos) {
       card(p.file, p.caption, () => {
