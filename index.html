@@ -44,16 +44,18 @@ async function load() {
   if (!res.ok) throw new Error(res.status);
   const { tree } = await res.json();
   const files = tree.map(f => f.path)
-    .filter(p => /^photos\/[0-9]{4}\/[^\/]+\.(jpe?g|png|webp|gif)$/i.test(p))
+    .filter(p => /^photos\/[0-9]{4}\/([^\/]+\/)?[^\/]+\.(jpe?g|png|webp|gif)$/i.test(p))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   for (const path of files) {
-    const year = path.split("/")[1];
-    const file = path.split("/").map(encodeURIComponent).join("/");
-    albums[year] ??= { cover: file, photos: [] };  // 이름순 첫 사진이 대표사진
-    albums[year].photos.push({ file, caption: "" });
+    const parts = path.split("/");
+    const year = parts[1];
+    const group = parts.length === 4 ? parts[2] : "";
+    const file = parts.map(encodeURIComponent).join("/");
+    albums[year] ??= { cover: file, photos: [] };
+    albums[year].photos.push({ file, caption: "", group });
   }
 }
-
+  
 const gallery = document.getElementById("gallery");
 const viewer = document.getElementById("viewer");
 const back = document.getElementById("back");
@@ -84,12 +86,22 @@ function render() {
   window.scrollTo(0, 0);
   title.textContent = album ? year : TITLE;
   if (album) {
-    for (const p of album.photos) {
+        let current = "";
+    const sorted = [...album.photos].sort((a, b) => a.group.localeCompare(b.group));
+    for (const p of sorted) {
+      if (p.group !== current) {
+        current = p.group;
+        const h = document.createElement("h2");
+        h.textContent = current;
+        h.style.cssText = "column-span:all; font-weight:600; margin:32px 0 16px";
+        gallery.append(h);
+      }
       card(p.file, p.caption, () => {
         viewer.firstElementChild.src = p.file;
         viewer.showModal();
       });
     }
+    
   } else {
     // 최신 연도부터 표시
     for (const y of Object.keys(albums).sort().reverse()) {
