@@ -192,7 +192,8 @@ load()
     render();
     if (!Object.keys(albums).length) gallery.textContent = "photos/연도 폴더에 사진을 올려주세요.";
   })
-  .catch(() => { gallery.textContent = "사진 목록을 불러오지 못했습니다. 잠시 후 새로고침하세요."; });
+  .catch(() => { gallery.textContent = "Sorry, wait a sec."; });
 </script>
+<script data-goatcounter="https://youshinchae.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
