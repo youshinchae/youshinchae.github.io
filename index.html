@@ -37,6 +37,7 @@
   #door.show { opacity:1; }
   #runner.run { animation:bob .22s ease-in-out infinite alternate; }
   @keyframes bob { from { translate:0 0; rotate:-4deg; } to { translate:0 -8px; rotate:4deg; } }
+  body:not(.home-page) #runner, body:not(.home-page) #door { display:none; }
 </style>
 </head>
 <body>
@@ -171,6 +172,7 @@ function render() {
   back.hidden = !album;
   back.href = group ? "#" + year : "#";
   gallery.className = album ? "" : "home";
+  document.body.classList.toggle("home-page", !album);
   window.scrollTo(0, 0);
   const open = p => card(p.file, p.caption, () => {
     viewer.firstElementChild.src = p.file;
@@ -203,7 +205,7 @@ function render() {
 }
 viewer.onclick = () => viewer.close();
 
-// ▼ 달리는 사람: 스크롤 위치만큼 오른쪽으로 달리고, 올리면 뒤돌아 달려요. 누르면 점프!
+// ▼ 달리는 사람 (첫 화면에서만): 스크롤 위치만큼 오른쪽으로 달리고, 올리면 뒤돌아 달려요. 누르면 점프!
 //   맨 아래까지 내리면 왼쪽 문으로 달려가 나가요.
 const runner = document.getElementById("runner");
 const door = document.getElementById("door");
@@ -211,6 +213,7 @@ const RUNNER_W = 60, DOOR_X = 8 + 130 / 2 - RUNNER_W / 2;  // 문 한가운데
 let lastY = scrollY, stopTimer, exited = false, exitAnims = [];
 
 function runnerMove() {
+  if (!document.body.classList.contains("home-page")) return;
   const max = document.documentElement.scrollHeight - innerHeight;
   const atBottom = max > 0 && max - scrollY < 12;
   door.classList.toggle("show", max > 0 && max - scrollY < 700);
