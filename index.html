@@ -31,11 +31,19 @@
   .cat img { height:100%; object-fit:cover; }
   .cat figcaption { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
     padding:0 6%; color:#fafafa; font-size:clamp(36px, 8vw, 110px); font-weight:900; line-height:1.1; letter-spacing:-.02em; }
+  /* 달리는 사람: 스크롤하면 화면 아래에서 달려요 */
+  #runner { position:fixed; bottom:10px; left:0; width:60px; z-index:5; cursor:pointer; user-select:none; -webkit-user-drag:none; }
+  #door { position:fixed; bottom:6px; left:8px; width:130px; z-index:4; opacity:0; transition:opacity .4s; pointer-events:none; -webkit-user-drag:none; }
+  #door.show { opacity:1; }
+  #runner.run { animation:bob .22s ease-in-out infinite alternate; }
+  @keyframes bob { from { translate:0 0; rotate:-4deg; } to { translate:0 -8px; rotate:4deg; } }
 </style>
 </head>
 <body>
 <header><h1 translate="no"></h1><p><a id="back" href="#" hidden>← BACK </a></p></header>
 <main id="gallery"></main>
+<img id="door" src="door.png" alt="">
+<img id="runner" src="runner.png" alt="">
 <dialog id="viewer"><img alt=""></dialog>
 
 <script>
@@ -194,6 +202,61 @@ function render() {
   }
 }
 viewer.onclick = () => viewer.close();
+
+// ▼ 달리는 사람: 스크롤 위치만큼 오른쪽으로 달리고, 올리면 뒤돌아 달려요. 누르면 점프!
+//   맨 아래까지 내리면 왼쪽 문으로 달려가 나가요.
+const runner = document.getElementById("runner");
+const door = document.getElementById("door");
+const RUNNER_W = 60, DOOR_X = 8 + 130 / 2 - RUNNER_W / 2;  // 문 한가운데
+let lastY = scrollY, stopTimer, exited = false, exitAnims = [];
+
+function runnerMove() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const atBottom = max > 0 && max - scrollY < 12;
+  door.classList.toggle("show", max > 0 && max - scrollY < 700);
+
+  if (atBottom && !exited) return leave();
+  if (!atBottom && exited) comeBack();
+  if (exited) return;
+
+  const p = max > 0 ? scrollY / max : 0;
+  runner.style.left = p * (innerWidth - RUNNER_W) + "px";
+  if (scrollY !== lastY) runner.style.scale = scrollY > lastY ? "1 1" : "-1 1";  // 위로 스크롤하면 반대로
+  lastY = scrollY;
+  runner.classList.add("run");
+  clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => runner.classList.remove("run"), 150);
+}
+
+function leave() {  // 문으로 달려가 사라지기
+  exited = true;
+  clearTimeout(stopTimer);
+  const from = runner.getBoundingClientRect().left;
+  runner.style.scale = "-1 1";
+  runner.classList.add("run");
+  const run = runner.animate([{ left: from + "px" }, { left: DOOR_X + "px" }],
+    { duration: 1300, easing: "ease-in-out", fill: "forwards" });
+  exitAnims = [run];
+  run.onfinish = () => {
+    runner.classList.remove("run");
+    exitAnims.push(runner.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.6)" }],
+      { duration: 300, fill: "forwards" }));
+  };
+}
+
+function comeBack() {  // 위로 올리면 다시 나타나기
+  exited = false;
+  exitAnims.forEach(a => a.cancel());
+  exitAnims = [];
+  runner.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+}
+
+addEventListener("scroll", runnerMove, { passive: true });
+runner.onclick = () => runner.animate(
+  [{ transform: "none" }, { transform: "translateY(-90px)" }, { transform: "none" }],
+  { duration: 500, easing: "ease-out" });
+// ▲ 여기까지
+
 load()
   .then(() => {
     window.onhashchange = render;
