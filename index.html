@@ -26,6 +26,11 @@
   /* 연도 화면: 한 열로 크게 */
   #gallery:not(.home) { columns:1; max-width:1100px; }
   #gallery:not(.home) figure { margin-bottom:48px; }
+  /* 하위 카테고리: 사진 중앙에 제목 (배경색 글자 = 구멍 효과) */
+  .cat { position:relative; height:60vh; height:60svh; }
+  .cat img { height:100%; object-fit:cover; }
+  .cat figcaption { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:0 6%; color:#fafafa; font-size:clamp(36px, 8vw, 110px); font-weight:900; line-height:1.1; letter-spacing:-.02em; }
 </style>
 </head>
 <body>
@@ -183,7 +188,7 @@ function render() {
     for (const name of groups) {     // 하위 카테고리 목록
       const first = album.photos.find(p => p.group === name);
       card(first.file, name, () => { location.hash = year + "/" + encodeURIComponent(name); });
-      gallery.lastChild.lastChild.style.cssText = "font-size:28px; font-weight:600; color:#222; padding:12px 0";
+      gallery.lastChild.classList.add("cat");
     }
     album.photos.filter(p => !p.group).forEach(open);  // 카테고리 없는 사진
   }
