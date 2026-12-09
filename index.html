@@ -149,40 +149,43 @@ function card(src, label, onClick) {
   gallery.append(figure);
 }
 
-// 주소 끝의 #연도 에 따라 화면을 바꿉니다 (브라우저 뒤로가기 가능)
+// 주소: #연도  또는  #연도/하위카테고리
 function render() {
-  const year = location.hash.slice(1);
+  const [year, g] = location.hash.slice(1).split("/");
+  const group = g ? decodeURIComponent(g) : "";
   const album = albums[year];
   gallery.replaceChildren();
   back.hidden = !album;
+  back.href = group ? "#" + year : "#";
   gallery.className = album ? "" : "home";
   window.scrollTo(0, 0);
-  if (album) {
+  const open = p => card(p.file, p.caption, () => {
+    viewer.firstElementChild.src = p.file;
+    viewer.showModal();
+  });
+  if (!album) {
     title.style.cssText = "";
-    title.textContent = year;
-    addNote(year);
-    let current = "";
-    const sorted = [...album.photos].sort((a, b) => a.group.localeCompare(b.group));
-    for (const p of sorted) {
-      if (p.group !== current) {
-        current = p.group;
-        const h = document.createElement("h2");
-        h.textContent = current;
-        h.style.cssText = "column-span:all; font-size:36px; font-weight:600; margin:32px 0 16px";
-        gallery.append(h);
-        addNote(year + "/" + current);
-      }
-      card(p.file, p.caption, () => {
-        viewer.firstElementChild.src = p.file;
-        viewer.showModal();
-      });
-    }
-  } else {
     showAll();
     // 최신 연도부터 표시
     for (const y of Object.keys(albums).sort().reverse()) {
       card(albums[y].cover, y, () => { location.hash = y; });
     }
+    return;
+  }
+  title.style.cssText = "";
+  title.textContent = group || year;
+  const groups = [...new Set(album.photos.map(p => p.group).filter(Boolean))];
+  if (group) {                       // 하위 카테고리 하나 보기
+    addNote(year + "/" + group);
+    album.photos.filter(p => p.group === group).forEach(open);
+  } else {
+    addNote(year);
+    for (const name of groups) {     // 하위 카테고리 목록
+      const first = album.photos.find(p => p.group === name);
+      card(first.file, name, () => { location.hash = year + "/" + encodeURIComponent(name); });
+      gallery.lastChild.lastChild.style.cssText = "font-size:28px; font-weight:600; color:#222; padding:12px 0";
+    }
+    album.photos.filter(p => !p.group).forEach(open);  // 카테고리 없는 사진
   }
 }
 viewer.onclick = () => viewer.close();
